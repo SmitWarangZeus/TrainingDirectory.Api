@@ -1,0 +1,26 @@
+Objective: Call another internal HTTP service predictably and safely. 
+
+Task 3.17: Create a small internal service 
+• Create TrainingDirectory.Api as a separate project/container. 
+• Expose a read-only endpoint that returns a trainee or assignment processing profile. 
+• Keep the scope small; this service exists to practise service-to-service communication. 
+
+Task 3.18: Create a typed HTTP client 
+• Use IHttpClientFactory; do not instantiate a new unmanaged HttpClient for every request. 
+• Configure BaseAddress, timeout, and required headers centrally. 
+• Use typed request/response contracts and handle non-success responses explicitly. 
+
+Task 3.19: Add resilience controls 
+• Apply a finite timeout. 
+• Retry only operations that are safe to retry and only for transient failures. 
+• Add a circuit-breaker or standard resilience handler. 
+• Define fallback behaviour when the internal service is unavailable. 
+• Do not retry validation errors, authentication failures, or every HTTP status indiscriminately. 
+
+Task 3.20: Compare synchronous and asynchronous communication 
+• Document why the directory lookup is synchronous while file processing is asynchronous. 
+• Identify latency, availability, coupling, and consistency trade-offs. 
+• Explain what happens when each dependency is unavailable. 
+
+Day 5 submission: Internal service, typed client, timeout/retry/circuit-breaker evidence, correlation propagation, and 
+a short design note.
