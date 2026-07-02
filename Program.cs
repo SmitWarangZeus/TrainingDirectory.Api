@@ -8,10 +8,10 @@ using Polly.Fallback;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
+var connectionString = builder.Configuration.GetConnectionString("InternalServiceUri")!;
 builder.Services.AddHttpClient("InternalService", client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7058/");
+    client.BaseAddress = new Uri(connectionString);
     client.DefaultRequestHeaders.Add("Accept", "application/json");
     client.Timeout = TimeSpan.FromSeconds(5);
 }).AddResilienceHandler("CustomCircuitBreaker", pipelineBuilder =>
@@ -28,9 +28,9 @@ builder.Services.AddHttpClient("InternalService", client =>
 
     pipelineBuilder.AddCircuitBreaker(new HttpCircuitBreakerStrategyOptions
     {
-        FailureRatio = 0.5, 
-        SamplingDuration = TimeSpan.FromSeconds(2),
-        MinimumThroughput = 2,
+        FailureRatio = 0.2, 
+        SamplingDuration = TimeSpan.FromSeconds(20),
+        MinimumThroughput = 20,
         BreakDuration = TimeSpan.FromSeconds(30),
         ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
             .Handle<HttpRequestException>()
@@ -40,9 +40,9 @@ builder.Services.AddHttpClient("InternalService", client =>
     pipelineBuilder.AddFallback(new FallbackStrategyOptions<HttpResponseMessage>
         {
             ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
-                .Handle<BrokenCircuitException>() // Circuit is open
-                .Handle<HttpRequestException>()   // Network failure
-                .HandleResult(r => !r.IsSuccessStatusCode), // Bad status
+                .Handle<BrokenCircuitException>()
+                .Handle<HttpRequestException>()
+                .HandleResult(r => (int)r.StatusCode>=500),
 
             FallbackAction = _ =>
             {
